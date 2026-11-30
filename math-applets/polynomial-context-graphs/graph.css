@@ -1,0 +1,6 @@
+#plane { display: block; width: 100%; height: auto; background: white; }
+#plane .tick, #plane .axis-label { fill: #17233d; font-family: "Trebuchet MS", "Segoe UI", sans-serif; font-size: 15px; }
+#plane .axis-label { font-size: 16px; font-weight: 700; }
+#plane .endpoint { fill: #a45138; stroke: white; stroke-width: 1.5; }
+#plane .marked-point { fill: #a45138; stroke: white; stroke-width: 1; }
+#plane .point-label { fill: #17233d; font: 700 12px "Trebuchet MS", "Segoe UI", sans-serif; paint-order: stroke; stroke: white; stroke-width: 3px; stroke-linejoin: round; }

@@ -1,7 +1,7 @@
 import { graphLimit } from '../absolute-value-features/graph.js';
 import { createPolynomialProblem } from '../polynomial-features/model.mjs?v=20261120p5';
 
-function shiftedExample(seed, offset, reflect = false) {
+export function shiftedExample(seed, offset, reflect = false) {
   const { degree, evaluate, extrema, leftEnd, rightEnd } = createPolynomialProblem(seed);
   const direction = reflect ? -1 : 1;
   return {
@@ -46,7 +46,7 @@ function findCrossing(evaluate, left, right) {
   return (left + right) / 2;
 }
 
-export const problems = examples.map(example => {
+export function withGraphSolutions(example) {
   const { evaluate, turningXs, degree } = example;
   const turns = turningXs.toSorted((a, b) => a - b);
   const bounds = [-graphLimit, ...turns, graphLimit];
@@ -59,4 +59,6 @@ export const problems = examples.map(example => {
     }
   }
   return { ...example, turningXs: turns, roots, nonrealZeros: degree - roots.length };
-});
+}
+
+export const problems = examples.map(withGraphSolutions);

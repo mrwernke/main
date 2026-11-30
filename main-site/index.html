@@ -148,9 +148,12 @@
 
       .skill-text { flex: 1; }
 
-      .skill-group { flex: 1; display: grid; gap: 10px; }
-      .skill-row { display: flex; align-items: baseline; gap: 14px; }
-      .skill-row .skill-text { flex: 1; }
+      .skill-group { flex: 1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: baseline; gap: 10px 14px; }
+      .skill-row { display: contents; }
+      .skill-row .skill-code { grid-column: 1; }
+      .skill-row .skill-text { grid-column: 2; }
+      .skill-row .check-link { grid-column: 4; }
+      .skill-group > .applet-link { grid-column: 3; grid-row: 1 / 5; }
 
       .applet-link {
         flex: none;
@@ -187,6 +190,9 @@
         .masthead { box-shadow: 6px 6px 0 var(--coral); }
         .skills li { flex-wrap: wrap; }
         .skill-text { flex-basis: 100%; }
+        .skill-group { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 8px; }
+        .skill-row .check-link { grid-column: 3; }
+        .skill-group > .applet-link { grid-column: 1 / -1; grid-row: 1; justify-self: end; }
       }
     </style>
   </head>
@@ -264,25 +270,25 @@
           <summary>Unit 4: Polynomial Functions</summary>
           <ul class="skills">
             <li><span class="skill-code">P1</span><span class="skill-text">I can graph a polynomial function in Standard Form.</span><a class="applet-link" href="./math-applets/polynomial-standard-graphing/">Practice</a></li>
-            <li><span class="skill-code">P2</span><span class="skill-text">I can graph a polynomial function in Factored Form.</span><a class="applet-link" href="./math-applets/polynomial-factored-graphing/">Practice</a></li>
-            <li><span class="skill-code">P3</span><span class="skill-text">I can identify the domain, range and intercepts of a polynomial function.</span><a class="applet-link" href="./math-applets/polynomial-features/">Practice</a></li>
-            <li><span class="skill-code">P4</span><span class="skill-text">I can identify the degree, lead coefficient and end-behavior of a polynomial function.</span><a class="applet-link" href="./math-applets/polynomial-degree-end-behavior/">Practice</a></li>
-            <li><span class="skill-code">P5</span><span class="skill-text">I can identify the number and type of solutions given a polynomial function's graph.</span><a class="applet-link" href="./math-applets/polynomial-graph-solutions/">Practice</a></li>
-            <li><span class="skill-code">P6</span><span class="skill-text">I can write a polynomial function given a graph.</span><a class="applet-link" href="./math-applets/polynomial-from-graph/">Practice</a></li>
-            <li><span class="skill-code">P7</span><span class="skill-text">I can write a polynomial function given the roots.</span><a class="applet-link" href="./math-applets/polynomial-from-roots/">Practice</a></li>
-            <li><span class="skill-code">P8</span><span class="skill-text">I can factor polynomials using GCF, Grouping and Quadratic Forms.</span><a class="applet-link" href="./math-applets/polynomial-factoring/">Practice</a></li>
+            <li><span class="skill-code">P2</span><span class="skill-text">I can graph a polynomial function in Factored Form.</span><span class="skill-actions"><a class="applet-link" href="./math-applets/polynomial-factored-graphing/">Practice</a><a class="applet-link check-link" href="./math-applets/polynomial-skill-checks/?skill=P2">Check</a></span></li>
+            <li><span class="skill-code">P3</span><span class="skill-text">I can identify the domain, range and intercepts of a polynomial function.</span><span class="skill-actions"><a class="applet-link" href="./math-applets/polynomial-features/">Practice</a><a class="applet-link check-link" href="./math-applets/polynomial-skill-checks/?skill=P3">Check</a></span></li>
+            <li><span class="skill-code">P4</span><span class="skill-text">I can identify the degree, lead coefficient and end-behavior of a polynomial function.</span><span class="skill-actions"><a class="applet-link" href="./math-applets/polynomial-degree-end-behavior/">Practice</a><a class="applet-link check-link" href="./math-applets/polynomial-skill-checks/?skill=P4">Check</a></span></li>
+            <li><span class="skill-code">P5</span><span class="skill-text">I can identify the number and type of solutions given a polynomial function's graph.</span><span class="skill-actions"><a class="applet-link" href="./math-applets/polynomial-graph-solutions/">Practice</a><a class="applet-link check-link" href="./math-applets/polynomial-skill-checks/?skill=P5">Check</a></span></li>
+            <li><span class="skill-code">P6</span><span class="skill-text">I can write a polynomial function given a graph.</span><span class="skill-actions"><a class="applet-link" href="./math-applets/polynomial-from-graph/">Practice</a><a class="applet-link check-link" href="./math-applets/polynomial-skill-checks/?skill=P6">Check</a></span></li>
+            <li><span class="skill-code">P7</span><span class="skill-text">I can write a polynomial function given the roots.</span><span class="skill-actions"><a class="applet-link" href="./math-applets/polynomial-from-roots/">Practice</a><a class="applet-link check-link" href="./math-applets/polynomial-skill-checks/?skill=P7">Check</a></span></li>
+            <li><span class="skill-code">P8</span><span class="skill-text">I can factor polynomials using GCF, Grouping and Quadratic Forms.</span><span class="skill-actions"><a class="applet-link" href="./math-applets/polynomial-factoring/">Practice</a><a class="applet-link check-link" href="./math-applets/polynomial-skill-checks/?skill=P8">Check</a></span></li>
             <li><span class="skill-code">P9</span><span class="skill-text">I can divide polynomials using long division.</span><span class="skill-actions"><a class="applet-link" href="./math-applets/polynomial-long-division/">Practice</a><a class="applet-link check-link" href="./math-applets/polynomial-skill-checks/?skill=P9">Check</a></span></li>
             <li><span class="skill-code">P10</span><span class="skill-text">I can divide polynomials using synthetic division.</span><span class="skill-actions"><a class="applet-link" href="./math-applets/polynomial-synthetic-division/">Practice</a><a class="applet-link check-link" href="./math-applets/polynomial-skill-checks/?skill=P10">Check</a></span></li>
-            <li><span class="skill-code">P11</span><span class="skill-text">I can completely factor and solve polynomials given a factor or x-intercept.</span><a class="applet-link" href="./math-applets/polynomial-given-factor/">Practice</a></li>
-            <li><span class="skill-code">P12</span><span class="skill-text">I can completely factor and solve polynomials using the Rational Root Theorem.</span><a class="applet-link" href="./math-applets/polynomial-rational-roots/">Practice</a></li>
+            <li><span class="skill-code">P11</span><span class="skill-text">I can completely factor and solve polynomials given a factor or x-intercept.</span><span class="skill-actions"><a class="applet-link" href="./math-applets/polynomial-given-factor/">Practice</a><a class="applet-link check-link" href="./math-applets/polynomial-skill-checks/?skill=P11">Check</a></span></li>
+            <li><span class="skill-code">P12</span><span class="skill-text">I can completely factor and solve polynomials using the Rational Root Theorem.</span><span class="skill-actions"><a class="applet-link" href="./math-applets/polynomial-rational-roots/">Practice</a><a class="applet-link check-link" href="./math-applets/polynomial-skill-checks/?skill=P12">Check</a></span></li>
             <li>
               <div class="skill-group">
-                <div class="skill-row"><span class="skill-code">P13</span><span class="skill-text">I can find the intercepts from a contextual graph.</span></div>
-                <div class="skill-row"><span class="skill-code">P14</span><span class="skill-text">I can find and interpret the extrema from a contextual graph.</span></div>
-                <div class="skill-row"><span class="skill-code">P15</span><span class="skill-text">I can find the domain and range from a contextual graph.</span></div>
-                <div class="skill-row"><span class="skill-code">P16</span><span class="skill-text">I can find the minimum degree and sign of lead coefficient from a contextual graph.</span></div>
+                <a class="applet-link" href="./math-applets/polynomial-context-graphs/">Practice</a>
+                <div class="skill-row"><span class="skill-code">P13</span><span class="skill-text">I can find the intercepts from a contextual graph.</span><a class="applet-link check-link" href="./math-applets/polynomial-skill-checks/?skill=P13">Check</a></div>
+                <div class="skill-row"><span class="skill-code">P14</span><span class="skill-text">I can find and interpret the extrema from a contextual graph.</span><a class="applet-link check-link" href="./math-applets/polynomial-skill-checks/?skill=P14">Check</a></div>
+                <div class="skill-row"><span class="skill-code">P15</span><span class="skill-text">I can find the domain and range from a contextual graph.</span><a class="applet-link check-link" href="./math-applets/polynomial-skill-checks/?skill=P15">Check</a></div>
+                <div class="skill-row"><span class="skill-code">P16</span><span class="skill-text">I can find the minimum degree and sign of lead coefficient from a contextual graph.</span><a class="applet-link check-link" href="./math-applets/polynomial-skill-checks/?skill=P16">Check</a></div>
               </div>
-              <a class="applet-link" href="./math-applets/polynomial-context-graphs/">Practice</a>
             </li>
           </ul>
         </details>

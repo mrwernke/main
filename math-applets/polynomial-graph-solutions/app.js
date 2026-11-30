@@ -1,5 +1,5 @@
 import { parseInteger } from '../absolute-value-features/model.mjs';
-import { drawPolynomialGraph } from '../polynomial-features/graph.js';
+import { drawSolutionsGraph } from './graph.js?v=20261130p5check';
 import { clearConfetti, fireConfetti } from '../quadratic-graphing/confetti.js';
 import { problems } from './model.mjs';
 
@@ -56,12 +56,7 @@ steps.forEach(({ form, question, input, button, feedback, answer, hint }, index)
 
 function render() {
   problem = problems[picker.selectedIndex];
-  drawPolynomialGraph(plane, problem);
-  const coordinates = values => values.map(x => Math.round(x * 100) / 100).join(', ');
-  plane.querySelector('desc').append(
-    ` The curve turns near x = ${coordinates(problem.turningXs)}.`,
-    ` It crosses the x-axis near x = ${coordinates(problem.roots)}.`,
-  );
+  drawSolutionsGraph(plane, problem);
   clearConfetti();
   complete.hidden = true;
   steps.forEach(({ form, question, input, button, feedback }, index) => {

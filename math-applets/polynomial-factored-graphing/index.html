@@ -73,25 +73,16 @@
                 <p class="feedback" aria-live="polite"></p>
               </form>
             </li>
-            <li class="fq" id="q-single-roots">
-              <form>
-                <div class="fq-row">
-                  <span class="fq-label">Are all zeros single roots?</span>
-                  <button type="submit" value="yes">Yes</button>
-                  <button type="submit" value="no">No</button>
-                </div>
-                <p class="feedback" aria-live="polite"></p>
-              </form>
-            </li>
             <li class="fq" id="q-repeated-roots">
               <form>
                 <div class="fq-row">
-                  <label class="fq-label" for="double-count">Double Roots:</label>
+                  <label class="fq-label" for="double-count">How many double roots?</label>
                   <input class="coord" id="double-count" inputmode="numeric" autocomplete="off" />
-                  <label class="fq-label" for="triple-count">Triple Roots:</label>
+                  <label class="fq-label" for="triple-count">How many triple roots?</label>
                   <input class="coord" id="triple-count" inputmode="numeric" autocomplete="off" />
                   <button type="submit">Check</button>
                 </div>
+                <p class="instruction">Enter 0 for any type that is absent.</p>
                 <p class="feedback" aria-live="polite"></p>
               </form>
             </li>
@@ -134,7 +125,7 @@
         </div>
       </section>
     </main>
-    <script type="module" src="./app.js?v=20261120p2f"></script>
+    <script type="module" src="./app.js?v=20261129p2counts"></script>
     <script type="module" src="../back-navigation.js?v=20261125p1"></script>
   </body>
 </html>

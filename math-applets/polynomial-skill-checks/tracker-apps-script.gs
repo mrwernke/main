@@ -3,6 +3,10 @@ var SCHOOL_SHEET_ID = 'REPLACE WITH YOUR SCHOOL SPREADSHEET ID';
 var VISITS_SHEET_NAME = 'REPLACE WITH YOUR VISITS TAB NAME';
 var CHECKS_SHEET_NAME = 'Skill Checks';
 var PRACTICE_SHEET_NAME = 'Practice Activity';
+var CHECK_FINAL_TOTALS = { P5: 2, P6: 4, P7: 4, P8: 3, P9: 2, P10: 2, P11: 3, P12: 3, P13: 2, P14: 3, P15: 4, P16: 2 };
+var ANSWER_ONLY_FINAL_TOTALS = {
+  P2: [8, 10, 12, 14], P3: [7, 9, 10, 11, 13, 15], P4: [6, 9, 10], P5: [4], P13: [4], P14: [7], P15: [8], P16: [2],
+};
 
 function jsonResponse(value) {
   return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);
@@ -24,19 +28,25 @@ function safeCell(value) {
 function saveSkillCheck(data) {
   var namePattern = /^\p{L}+(?:[ '\u2019-]\p{L}+)*$/u;
   var validCount = function(value) { return Number.isSafeInteger(value) && value >= 0; };
+  var hasAnswerOnlyFormat = Object.prototype.hasOwnProperty.call(ANSWER_ONLY_FINAL_TOTALS, data.skill);
+  var answerOnly = data.processTotal === 0 && hasAnswerOnlyFormat;
+  var validFinalTotal = answerOnly ? ANSWER_ONLY_FINAL_TOTALS[data.skill].indexOf(data.finalTotal) !== -1
+    : Object.prototype.hasOwnProperty.call(CHECK_FINAL_TOTALS, data.skill) && data.finalTotal === CHECK_FINAL_TOTALS[data.skill];
+  var expectedScore = answerOnly ? data.finalCorrect / data.finalTotal
+    : 0.5 * data.processCorrect / data.processTotal + 0.5 * data.finalCorrect / data.finalTotal;
   if (typeof data.id !== 'string' || !/^[a-zA-Z0-9-]{1,80}$/.test(data.id)
       || typeof data.userId !== 'string' || !/^u_[a-z0-9]{1,40}$/.test(data.userId)
       || typeof data.firstName !== 'string' || data.firstName.length > 60 || !namePattern.test(data.firstName)
       || typeof data.lastName !== 'string' || data.lastName.length > 60 || !namePattern.test(data.lastName)
       || ['B2', 'B3', 'G3', 'G4'].indexOf(data.period) === -1
-      || ['P9', 'P10'].indexOf(data.skill) === -1
+      || typeof data.skill !== 'string' || !validFinalTotal
       || typeof data.problem !== 'string' || data.problem.length > 300
       || !validCount(data.elapsedSeconds) || !validCount(data.processCorrect) || !validCount(data.processTotal)
       || !validCount(data.finalCorrect) || !validCount(data.finalTotal)
-      || !data.processTotal || data.finalTotal !== 2
+      || (!answerOnly && !data.processTotal)
       || data.processCorrect > data.processTotal || data.finalCorrect > data.finalTotal
       || !Number.isFinite(data.score) || data.score < 0 || data.score > 1
-      || Math.abs(data.score - (0.5 * data.processCorrect / data.processTotal + 0.5 * data.finalCorrect / data.finalTotal)) > 1e-8
+      || Math.abs(data.score - expectedScore) > 1e-8
       || typeof data.submittedAt !== 'string' || isNaN(Date.parse(data.submittedAt))) {
     throw new Error('Invalid skill-check record.');
   }
@@ -137,7 +147,10 @@ function doGet(e) {
   if (e && e.parameter && e.parameter['skill-check-status'] === '1') {
     try {
       visitsSheet();
-      return jsonResponse({ service: 'wmr-skill-checks', version: 2 });
+      return jsonResponse({ service: 'wmr-skill-checks', version: 2,
+        skills: Object.keys(Object.assign({}, ANSWER_ONLY_FINAL_TOTALS, CHECK_FINAL_TOTALS))
+          .sort(function(a, b) { return Number(a.slice(1)) - Number(b.slice(1)); }),
+        answerOnlySkills: Object.keys(ANSWER_ONLY_FINAL_TOTALS), answerOnlyFinalTotals: ANSWER_ONLY_FINAL_TOTALS });
     } catch (err) {
       return jsonResponse({ service: 'wmr-skill-checks', version: 2, error: err.toString() });
     }

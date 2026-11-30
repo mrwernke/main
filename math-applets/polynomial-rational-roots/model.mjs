@@ -29,7 +29,7 @@ export function factoredText(factors) {
     `(${factor})${count === 1 ? '' : count === 2 ? '²' : `^${count}`}`).join('');
 }
 
-function makeExample(factors, solutions) {
+export function makeExample(factors, solutions) {
   const dividend = factors.reduce(multiply);
   const quadratic = factors.find(factor => factor.length === 3);
   const rootCounts = new Map();

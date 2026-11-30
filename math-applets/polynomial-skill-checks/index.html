@@ -4,16 +4,22 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
-    <title>Polynomial Division Skill Check</title>
+    <title>Polynomial Skill Check</title>
     <link rel="stylesheet" href="../quadratic-graphing/styles.css" />
     <link rel="stylesheet" href="../absolute-value-features/styles.css?v=20261120" />
-    <link rel="stylesheet" href="./styles.css?v=20261125a" />
+    <link rel="stylesheet" href="../site-chrome.css" />
+    <link rel="stylesheet" href="../polynomial-context-graphs/graph.css?v=20261129contextchecks" />
+    <link rel="stylesheet" href="../polynomial-from-graph/graph.css?v=20261130p6check" />
+    <link rel="stylesheet" href="./styles.css?v=20261130p2overlay" />
   </head>
   <body data-family="polynomial">
     <main>
-      <div class="topbar"><a class="back" href="../../">← Wernke's Math Resources</a><span class="eyebrow">Skill check</span></div>
-      <h1 id="title">Polynomial Division Skill Check</h1>
-      <p class="instruction">One problem per attempt. Work and final answer each count for half of the score. Your work is scored when you submit.</p>
+      <div class="topbar">
+        <a class="back skills-home" href="../../">← Wernke's Math Resources</a><span class="eyebrow">Skill check</span>
+        <nav class="site-applet-nav" aria-label="Nearby polynomial skill checks"><ol id="nearby-checks" class="site-applet-nav-list"></ol></nav>
+      </div>
+      <h1 id="title">Polynomial Skill Check</h1>
+      <p class="instruction" id="check-instructions">One problem per attempt. Work and final answer each count for half of the score. Your work is scored when you submit.</p>
       <p id="error" class="feedback no" role="alert"></p>
       <section id="identity" class="features-work" hidden>
         <h2>Student information</h2>
@@ -27,30 +33,144 @@
       </section>
       <section id="dashboard" class="features-work" hidden>
         <p id="student"></p>
-        <section id="history" aria-label="Previous attempts"></section>
+        <section aria-labelledby="history-heading">
+          <h2 id="history-heading">Previous attempts</h2>
+          <div id="history" class="attempt-history"></div>
+        </section>
         <p id="sync-status" role="status"></p>
-        <button id="retry-sync" type="button" hidden>Retry saving</button>
-        <button id="start" type="button">Start check</button>
+        <div class="check-actions">
+          <button id="retry-sync" type="button" hidden>Retry saving</button>
+          <button id="start" type="button">Start check</button>
+        </div>
       </section>
       <section id="attempt" class="features-work" hidden>
         <div class="attempt-heading"><h2>Skill check</h2><span id="timer" aria-label="Elapsed time"></span></div>
-        <p id="problem" class="math"></p>
-        <form id="work-form">
-          <div class="division-scroll" tabindex="0" aria-label="Scrollable division work"><div id="division" class="division math"></div></div>
-          <div class="final-fields">
-            <label>Quotient <input type="text" name="quotient" autocomplete="off" /></label>
-            <label>Remainder <input type="text" name="remainder" autocomplete="off" /></label>
+        <p id="problem" class="math" tabindex="-1"></p>
+        <section id="context-graph" aria-label="Context and graph" hidden>
+          <p id="context-scenario"></p>
+          <div id="p2-plot-controls" hidden>
+            <label>What are you plotting?
+              <select id="p2-plot-mode">
+                <option value="y">Y · y-intercept</option>
+                <option value="zeros">X · x-intercepts</option>
+              </select>
+            </label>
+            <p id="p2-plot-help">Plot intercepts by clicking the graph or using the arrow keys and Enter. Then choose a direction on the graph.</p>
+            <button type="button" id="p2-plot-clear">Clear marks for this step</button>
+            <p id="p2-plot-status" role="status"></p>
           </div>
-          <button type="submit">Submit check</button>
+          <div class="p2-chart">
+            <svg id="plane" viewBox="0 0 640 440" role="img" aria-labelledby="graph-title graph-description"></svg>
+            <div id="p2-directions" hidden></div>
+          </div>
+          <p id="context-rounding" class="instruction"></p>
+        </section>
+        <form id="work-form">
+          <input type="hidden" id="p2-plots" name="p2-plots" disabled />
+          <fieldset id="p7-work" hidden disabled>
+            <fieldset>
+              <legend>Write the factored form with a</legend>
+              <div id="p7-generic-form" class="p7-expression math"></div>
+            </fieldset>
+            <fieldset id="p7-a-step" hidden disabled>
+              <legend>Solve for a</legend>
+              <label>Use the given point to find a. <input type="text" name="p7-a" autocomplete="off" /></label>
+            </fieldset>
+            <fieldset id="p7-leading-step" hidden disabled>
+              <legend>Substitute your value of a into the factored form</legend>
+              <div class="p7-expression math">
+                <span>f(x) =</span>
+                <input type="text" name="p7-leading" aria-label="Leading coefficient in factored form" autocomplete="off" />
+                <span id="p7-entered-factors"></span>
+              </div>
+            </fieldset>
+            <fieldset id="p7-degree-step" hidden disabled>
+              <legend>Degree</legend>
+              <label class="count-label">What is the total degree? <input type="number" id="p7-degree" name="p7-degree" min="0" max="8" step="1" inputmode="numeric" autocomplete="off" /></label>
+            </fieldset>
+            <fieldset id="p7-expansion" hidden disabled>
+              <legend>Standard form</legend>
+              <p>Multiply out the factored form. Enter each signed coefficient, including 0 for a missing term.</p>
+              <div class="p7-expression math"><span>f(x) =</span><div id="p7-coefficients" class="p7-expression"></div></div>
+            </fieldset>
+          </fieldset>
+          <div id="p8-work" hidden></div>
+          <fieldset id="context-work" hidden disabled>
+            <legend>Analyze the graph</legend>
+            <p id="context-note" class="instruction"></p>
+            <div id="context-fields"></div>
+          </fieldset>
+          <fieldset id="rational-root-work" hidden disabled>
+            <legend>Possible rational roots</legend>
+            <p>Choose a sign and list the candidate values, separated by commas.</p>
+            <div class="signed-candidates">
+              <select name="candidate-sign" aria-label="Sign for possible rational roots">
+                <option value="">Sign</option>
+                <option value="positive">+</option>
+                <option value="negative">−</option>
+                <option value="both">±</option>
+              </select>
+              <input type="text" name="rational-candidates" aria-label="Possible rational root values, separated by commas" autocomplete="off" />
+            </div>
+            <p>Then use a candidate as your synthetic number in the workspace below.</p>
+          </fieldset>
+          <div id="first-division" class="division-scroll" tabindex="0" aria-label="Scrollable division work"><div id="division" class="division math"></div></div>
+          <div id="continue-division" role="group" aria-labelledby="continue-question" hidden>
+            <input type="hidden" id="factor-method" name="factor-method" />
+            <p id="continue-question">Continue with synthetic division?</p>
+            <button type="button" id="synthetic-yes" aria-pressed="false" aria-controls="second-work">Yes</button>
+            <button type="button" id="synthetic-no" aria-pressed="false" aria-controls="final-factoring">No</button>
+          </div>
+          <fieldset id="second-work" hidden disabled>
+            <legend>Second synthetic division</legend>
+            <p>Use the quotient coefficients carried over from your first division. Choose a new synthetic number.</p>
+            <div class="division-scroll" tabindex="0" aria-label="Scrollable second division work">
+              <div id="second-division" class="division math"></div>
+            </div>
+            <button type="button" id="ready-for-factors">Ready to enter final factors</button>
+          </fieldset>
+          <fieldset id="division-answers">
+            <div class="final-fields">
+              <label>Quotient <input type="text" name="quotient" autocomplete="off" /></label>
+              <label>Remainder <input type="text" name="remainder" autocomplete="off" /></label>
+            </div>
+          </fieldset>
+          <fieldset id="factoring-work" hidden disabled>
+            <fieldset id="final-factoring" hidden disabled>
+              <legend>Final factorization</legend>
+              <p>Factor as completely as possible.<span id="factor-count-help"></span> Use ^ for exponents.</p>
+              <label class="count-label">How many factors do you have? <input type="number" id="factor-count" name="factor-count" min="1" step="1" inputmode="numeric" autocomplete="off" /></label>
+              <div id="factors" class="final-fields"></div>
+              <fieldset id="root-count-step" hidden disabled>
+                <legend>Roots</legend>
+                <label class="count-label">How many distinct roots do you have? <input type="number" id="root-count" name="root-count" min="0" step="1" inputmode="numeric" autocomplete="off" /></label>
+                <div id="zeros-work" hidden>
+                  <p>Enter one root per box. Use sqrt( ) for square roots and i for imaginary numbers.</p>
+                  <div id="solutions" class="final-fields"></div>
+                  <div class="final-fields">
+                    <label>Number of real zeros <input type="text" name="real-count" inputmode="numeric" autocomplete="off" /></label>
+                    <label>Number of non-real complex zeros <input type="text" name="complex-count" inputmode="numeric" autocomplete="off" /></label>
+                  </div>
+                </div>
+              </fieldset>
+            </fieldset>
+          </fieldset>
+          <button type="submit" id="submit-check">Submit check</button>
         </form>
       </section>
       <section id="result" class="features-work" hidden aria-live="polite">
-        <h2>Check submitted</h2>
+        <h2 id="result-heading" tabindex="-1">Check submitted</h2>
         <p id="result-summary"></p>
         <p id="result-sync"></p>
-        <button id="continue" type="button">View attempts</button>
+        <section aria-labelledby="result-history-heading">
+          <h3 id="result-history-heading">Previous attempts</h3>
+          <div id="result-history" class="attempt-history"></div>
+        </section>
+        <div class="check-actions">
+          <button id="try-again" type="button">Try another attempt</button>
+        </div>
       </section>
     </main>
-    <script type="module" src="./app.js?v=20261126p9check3"></script>
+    <script type="module" src="./app.js?v=20261130p2overlay"></script>
   </body>
 </html>

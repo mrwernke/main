@@ -48,6 +48,10 @@ test('tracker preserves visit rows and appends skill checks once per attempt', (
   const post = data => context.doPost({ postData: { contents: JSON.stringify(data) } }).text;
   const status = JSON.parse(context.doGet({ parameter: { 'skill-check-status': '1' } }).text);
   assert.equal(status.service, 'wmr-skill-checks');
+  assert.equal(status.version, 2);
+  assert.deepEqual(status.skills, ['P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10', 'P11', 'P12', 'P13', 'P14', 'P15', 'P16']);
+  assert.deepEqual(status.answerOnlySkills, ['P2', 'P3', 'P4', 'P5', 'P13', 'P14', 'P15', 'P16']);
+  assert.deepEqual(status.answerOnlyFinalTotals.P2, [8, 10, 12, 14]);
   assert.equal(post({ userId: 'u_abc', page: 'Practice', visitCount: 2 }), 'ok');
   assert.equal(sheets.get('Visits').rows[0][1], 'u_abc');
   const attempt = {
@@ -60,6 +64,38 @@ test('tracker preserves visit rows and appends skill checks once per attempt', (
   assert.equal(sheets.get('Skill Checks').rows.length, 2);
   assert.equal(sheets.get('Skill Checks').rows[1][2], 'u_abc');
   assert.equal(sheets.get('Skill Checks').rows[1][9], 0.75);
+  assert.deepEqual(JSON.parse(post({ ...attempt, id: 'p10-1', skill: 'P10' })), { ok: true, attemptId: 'p10-1' });
+  const p11 = { ...attempt, id: 'p11-1', skill: 'P11', finalCorrect: 3, finalTotal: 3 };
+  assert.deepEqual(JSON.parse(post(p11)), { ok: true, attemptId: p11.id });
+  assert.deepEqual(JSON.parse(post(p11)), { ok: true, attemptId: p11.id });
+  assert.equal(JSON.parse(post({ ...p11, id: 'p11-bad', finalCorrect: 2, finalTotal: 2 })).ok, false);
+  assert.equal(sheets.get('Skill Checks').rows.length, 4);
+  assert.equal(sheets.get('Skill Checks').rows[3][6], 'P11');
+  assert.equal(sheets.get('Skill Checks').rows[3][13], 3);
+  const p12 = { ...p11, id: 'p12-1', skill: 'P12' };
+  assert.deepEqual(JSON.parse(post(p12)), { ok: true, attemptId: p12.id });
+  assert.equal(sheets.get('Skill Checks').rows[4][6], 'P12');
+  for (const [skill, finalTotal] of Object.entries({ P5: 2, P6: 4, P7: 4, P8: 3, P13: 2, P14: 3, P15: 4, P16: 2 })) {
+    const check = { ...attempt, id: `${skill}-1`, skill, finalCorrect: finalTotal, finalTotal };
+    assert.deepEqual(JSON.parse(post(check)), { ok: true, attemptId: check.id });
+    assert.equal(sheets.get('Skill Checks').rows.at(-1)[6], skill);
+  }
+  const p5 = { ...attempt, id: 'p5-answers', skill: 'P5', processCorrect: 0, processTotal: 0,
+    finalCorrect: 3, finalTotal: 4, score: 0.75 };
+  assert.deepEqual(JSON.parse(post(p5)), { ok: true, attemptId: p5.id });
+  assert.equal(JSON.parse(post({ ...p5, id: 'p5-bad-score', score: 1 })).ok, false);
+  assert.equal(JSON.parse(post({ ...p5, id: 'p6-no-process', skill: 'P6' })).ok, false);
+  for (const [skill, finalTotal] of Object.entries({ P13: 4, P14: 7, P15: 8, P16: 2 })) {
+    const check = { ...p5, id: `${skill}-answers`, skill, finalTotal, finalCorrect: 1, score: 1 / finalTotal };
+    assert.deepEqual(JSON.parse(post(check)), { ok: true, attemptId: check.id });
+  }
+  for (const [skill, totals] of Object.entries({ P2: [8, 10, 12, 14], P3: [7, 9, 10, 11, 13, 15], P4: [6, 9, 10] })) {
+    for (const finalTotal of totals) {
+      const check = { ...p5, id: `${skill}-${finalTotal}`, skill, finalTotal, finalCorrect: 1, score: 1 / finalTotal };
+      assert.deepEqual(JSON.parse(post(check)), { ok: true, attemptId: check.id });
+    }
+    assert.equal(JSON.parse(post({ ...p5, id: `${skill}-bad`, skill })).ok, false);
+  }
   assert.equal(sheets.get('Visits').rows.length, 1);
 });
 

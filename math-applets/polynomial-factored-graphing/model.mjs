@@ -13,7 +13,7 @@ const examples = [
   { numerator: 1, denominator: 12, factors: [[-3, 1], [-1, 2], [2, 3]] },
 ];
 
-export const problems = examples.map(({ numerator, denominator, factors }) => {
+export function createFactoredProblem({ numerator, denominator, factors }) {
   const roots = factors.map(([root]) => root).sort((a, b) => a - b);
   const problem = createPolynomialProblem({
     roots,
@@ -30,4 +30,6 @@ export const problems = examples.map(({ numerator, denominator, factors }) => {
     triple: factors.filter(([, power]) => power === 3).length,
   };
   return { ...problem, numerator, denominator, factors, interiorTurns, counts, yIntercept: evaluate(0) || 0 };
-});
+}
+
+export const problems = examples.map(createFactoredProblem);

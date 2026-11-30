@@ -8,6 +8,8 @@ test('joins anonymous practice to checks, sorts names, and aggregates shared con
     { userId: 'u_1', firstName: 'Zoe', lastName: 'Allen', period: 'B2', skill: 'P9', submittedAt: '2026-01-01', score: 0.5, elapsedSeconds: 30 },
     { userId: 'u_1', firstName: 'Zoe', lastName: 'Allen', period: 'B2', skill: 'P9', submittedAt: '2026-01-02', score: 0.75, elapsedSeconds: 90 },
     { userId: 'u_2', firstName: 'Ana', lastName: 'Adams', period: 'B2', skill: 'P10', submittedAt: '2026-01-01', score: 1, elapsedSeconds: 10 },
+    { userId: 'u_2', firstName: 'Ana', lastName: 'Adams', period: 'B2', skill: 'P11', submittedAt: '2026-01-02', score: 0.75, elapsedSeconds: 45 },
+    { userId: 'u_2', firstName: 'Ana', lastName: 'Adams', period: 'B2', skill: 'P12', submittedAt: '2026-01-03', score: 0.9, elapsedSeconds: 50 },
     { userId: 'u_3', firstName: 'Bob', lastName: 'Young', period: 'G3', skill: 'P9', submittedAt: '2026-01-01', score: 1, elapsedSeconds: 10 },
   ];
   const practice = [
@@ -17,11 +19,14 @@ test('joins anonymous practice to checks, sorts names, and aggregates shared con
     { userId: 'u_1', skill: 'P9', completions: 1 },
     { userId: 'u_1', skill: 'P13–P16', exampleId: '0', completions: 1 },
     { userId: 'u_1', skill: 'P13–P16', exampleId: '1', completions: 1 },
+    { userId: 'u_2', skill: 'P11', exampleId: '0', completions: 1 },
     { userId: 'u_unknown', skill: 'P9', exampleId: '0', completions: 1 },
   ];
   const students = summarize({ checks, practice }, 'B2');
   assert.deepEqual(students.map(student => student.lastName), ['Adams', 'Allen']);
   assert.deepEqual(students[1].skills.P9, { examples: new Set(['0']), attempts: 2, checkSeconds: 120, best: 0.75 });
+  assert.deepEqual(students[0].skills.P11, { examples: new Set(['0']), attempts: 1, checkSeconds: 45, best: 0.75 });
+  assert.deepEqual(students[0].skills.P12, { examples: new Set(), attempts: 1, checkSeconds: 50, best: 0.9 });
   assert.equal(skillExampleIds.P9.length, 6);
   for (const code of ['P13', 'P14', 'P15', 'P16']) {
     assert.equal(students[1].skills[code].examples.size, 2);

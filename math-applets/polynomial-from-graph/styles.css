@@ -1,12 +1,4 @@
 .p6-graph .picker-label { color: var(--muted); }
-.p6-point { fill: #a45138; stroke: white; stroke-width: 1.5px; }
-.p6-point-label {
-  fill: #713524;
-  font: 700 17px "Trebuchet MS", sans-serif;
-  paint-order: stroke;
-  stroke: white;
-  stroke-width: 4px;
-}
 .p6-expression {
   display: flex;
   flex-wrap: wrap;

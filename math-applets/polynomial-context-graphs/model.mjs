@@ -122,6 +122,9 @@ export const problems = [
 
 export function evaluate(problem, x) {
   const t = x / problem.xScale + problem.xOffset;
+  if (problem.factors) return problem.factors.reduce((value, [root, multiplicity]) =>
+    value * (t - root) ** multiplicity, problem.yScale);
+  if (problem.coefficients) return problem.coefficients.reduce((value, coefficient) => value * t + coefficient, 0);
   if (problem.shape === 'business') {
     return (t - 0.5) ** 2 * (t - 2.5) * (t - 3.5) * (t - 7) * (t - 8) * (t - 11) ** 3 / 1000;
   }
@@ -165,7 +168,8 @@ export function localExtrema(problem) {
 }
 
 export function minimumDegree(problem) {
-  const degree = problem.localMax.length + problem.localMin.length + 1;
+  const degree = problem.localMax.length + problem.localMin.length
+    + 2 * (problem.stationaryInflections?.length ?? 0) + 1;
   const evenEnds = problem.leftEnd === problem.rightEnd;
   return degree + (degree % 2 === (evenEnds ? 0 : 1) ? 0 : 1);
 }

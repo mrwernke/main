@@ -108,11 +108,30 @@ to the answer, with a remainder over the divisor when needed.
 node --test math-applets/polynomial-synthetic-division/model.test.mjs
 ```
 
-The P9 and P10 skill checks present one practice-bank problem with the entire
-division workspace and final quotient and remainder available at once. They do
-not check answers until submission. The process and final answer each contribute
-half of the score out of 1; correct follow-through from a student's entered
-work earns credit. The timer starts when the check starts and includes time away
+The P2–P16 skill checks score on submission. P2–P4 each draw from four problems
+and mirror their practice questions. P2 scores the answer fields, plotted
+intercepts, and the direction choices for both ends and each turn between zeros.
+P5 draws from four graphs and asks
+for the number of turns, least degree, and counts of real and non-real complex
+zeros. Each answer is worth one quarter of the P5 score. P6 and P7 each draw from five
+cubics and ask for the factored form with a, the value of a, the degree, and
+the standard form coefficients. P6 gives a graph with a labeled point, and
+P7 gives the roots and a point in the problem statement. P8 has four sets of three problems,
+with one GCF, one grouping, and one quadratic form problem per set. The order
+is shuffled when the attempt starts. P9–P12 each draw one of five problems per
+attempt. P13–P16 are four separate graph
+checks that share three new contexts and score only the answers. Each skill on that browser draws unused
+problems until the student has submitted every problem in the set. Then all
+problems become available for a new cycle. P11's process score covers the first synthetic division, the
+second division if selected, the final factorization, and the root count.
+Students can continue with a second
+synthetic division using their first quotient, or go directly to the final factor
+count and fill in one box per factor. The root count opens one box per root.
+P12 follows the same factoring and solving sequence and includes a graded list
+of possible rational roots before the first division.
+Its final score covers the distinct solutions and the counts of real and
+non-real solutions. Process and final answers each contribute half of the score.
+Correct follow-through in division earns credit. The timer starts when the check starts and includes time away
 or after a reload. Student information, unfinished work, and attempt history
 are saved in the browser. The browser's existing `wmr_uid` connects submitted
 scores to traffic-log entries; clearing browser storage or switching browsers
@@ -161,6 +180,8 @@ access. Restrict the spreadsheet itself to authorized school accounts.
    as yourself with access **Anyone**, if school policy permits. This public
    deployment accepts writes but has no endpoint for reading records. The
    first submissions create `Skill Checks` and `Practice Activity` tabs.
+   To collect newly added checks, update the existing public collector deployment
+   to a new version of this script using the same deployment URL.
 3. Create a **separate** Apps Script project for the private reader. Copy
    `grades/school-dashboard-apps-script.gs` into it, set `SCHOOL_SHEET_ID` to
    the ID from the school spreadsheet URL. The published GitHub Pages and

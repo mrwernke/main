@@ -18,7 +18,7 @@ const turnOptions = document.querySelector('#turn-options');
 const turnButtons = [...turnOptions.querySelectorAll('button')];
 const turnInstruction = document.querySelector('#turn-instruction');
 const questions = [...document.querySelectorAll('#questions .fq')];
-const [degree, maxTurns, yIntercept, singleRoots, repeatedRoots, zeros, plotY, plotX,
+const [degree, maxTurns, yIntercept, repeatedRoots, zeros, plotY, plotX,
   rightEnd, leftEnd, turningPoints] = questions;
 const pointPicker = createPointPicker(plane, document.querySelector('#plot-dialog'), {
   projectX: x => projectX(x),
@@ -90,7 +90,14 @@ checkNumbers(degree, p => [p.degree], 'Add the exponents on the factors. A facto
 checkNumbers(maxTurns, p => [p.degree - 1], 'The maximum possible number of turns is one less than the degree.',
   () => advance(maxTurns));
 checkNumbers(yIntercept, p => [p.yIntercept], 'Substitute 0 for x in every factor and multiply.',
-  () => advance(yIntercept), parseNumber);
+  () => {
+    if (problem.counts.double || problem.counts.triple) {
+      advance(yIntercept, repeatedRoots);
+    } else {
+      buildZeroInputs(0, 0);
+      advance(yIntercept, zeros);
+    }
+  }, parseNumber);
 
 function buildZeroInputs(doubleCount, tripleCount) {
   const singleCount = problem.degree - 2 * doubleCount - 3 * tripleCount;
@@ -103,21 +110,6 @@ function buildZeroInputs(doubleCount, tripleCount) {
     return input;
   }));
 }
-
-onSubmit(singleRoots, button => {
-  if (!button?.value) return;
-  const allSingle = problem.counts.double === 0 && problem.counts.triple === 0;
-  if ((button.value === 'yes') !== allSingle) {
-    button.classList.add('invalid');
-    button.disabled = true;
-    feedback(singleRoots, 'Check the exponent on each factor for repeated roots.');
-  } else if (allSingle) {
-    buildZeroInputs(0, 0);
-    advance(singleRoots, zeros);
-  } else {
-    advance(singleRoots);
-  }
-});
 
 checkNumbers(repeatedRoots, p => [p.counts.double, p.counts.triple],
   'Count the factors raised to the second and third powers separately. Enter 0 if there are none.',
