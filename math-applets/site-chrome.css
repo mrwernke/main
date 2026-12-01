@@ -8,14 +8,19 @@
 }
 
 .site-applet-nav {
+  display: grid;
+  gap: 6px;
   flex: 0 1 auto;
   margin-left: auto;
 }
 
+.site-applet-nav-row { display: flex; align-items: center; gap: 8px; }
+.site-applet-nav-label { flex: 0 0 3.5rem; font-size: 0.8rem; font-weight: 700; }
+
 .site-applet-nav-list {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 6px;
   margin: 0;
   padding: 0;
@@ -23,7 +28,8 @@
 }
 
 .site-applet-nav-link,
-.site-applet-nav-current {
+.site-applet-nav-current,
+.site-applet-nav-placeholder {
   display: inline-flex;
   min-width: 2.7rem;
   min-height: 2rem;
@@ -54,6 +60,8 @@
   background: var(--ink, #17233d);
   color: var(--paper, #fffdf8);
 }
+
+.site-applet-nav-placeholder { border-style: dashed; color: var(--muted, #5b6475); }
 
 .applet-feedback-footer {
   margin-top: 48px;

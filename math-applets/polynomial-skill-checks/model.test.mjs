@@ -208,7 +208,7 @@ test('P9 check examples are cubic or quartic divided by a monic linear polynomia
   }
 });
 
-test('P10 check examples are five cubic or quartic polynomials with integer zeros', () => {
+test('P10 check examples are five cubic or quartic polynomials with no missing terms', () => {
   assert.equal(examples.P10.length, 5);
   assert.equal(new Set(examples.P10.map(example =>
     `${example.dividend.join(',')}|${example.divisor.join(',')}`)).size, 5);
@@ -216,6 +216,8 @@ test('P10 check examples are five cubic or quartic polynomials with integer zero
     assert.ok([3, 4].includes(example.dividend.length - 1));
     assert.ok(Number.isInteger(example.root));
     assert.equal(example.remainder, 0);
+    assert.ok(example.dividend.every(coefficient => coefficient !== 0));
+    assert.ok(example.quotient.every(coefficient => coefficient !== 0));
   }
 });
 
@@ -227,16 +229,20 @@ test('complete correct work earns one on every division example', () => {
         subtraction: polynomialText(round.subtraction), broughtDown: polynomialText(round.broughtDown),
       })),
       quotient: polynomialText(example.quotient), remainder: polynomialText(example.remainder),
+      divisor: polynomialText(example.divisor),
     };
     assert.equal(gradeLong(example, answers).score, 1);
+    assert.equal(gradeLong(example, { ...answers, divisor: 'x^2' }).finalCorrect, 1);
   }
   for (const example of examples.P10) {
     const answers = {
       coefficients: example.dividend.map(String), root: example.rootText,
       products: example.products.map(String), results: example.results.map(String),
       quotient: polynomialText(example.quotient), remainder: String(example.remainder),
+      divisor: polynomialText(example.divisor),
     };
     assert.equal(gradeSynthetic(example, answers).score, 1);
+    assert.equal(gradeSynthetic(example, { ...answers, divisor: 'x^2' }).finalCorrect, 1);
   }
 });
 
@@ -427,7 +433,7 @@ test('long division awards follow-through after an incorrect product', () => {
       { term: '-3x', product: '-3x^2-9x', subtraction: '7x', broughtDown: '12' },
       { term: '7', product: '7x+21', subtraction: '-9' },
     ],
-    quotient: 'x^2-3x+7', remainder: '-9',
+    quotient: 'x^2-3x+7', remainder: '-9', divisor: 'x+3',
   };
   const result = gradeLong(examples.P9[0], answers);
   assert.equal(result.processCorrect, result.processTotal - 1);
@@ -438,7 +444,7 @@ test('synthetic division awards follow-through and accepts recovery to correct w
   const answers = {
     coefficients: ['4', '1', '-11', '6'], root: '1',
     products: ['2', '3', '-8'], results: ['4', '3', '-8', '-2'],
-    quotient: '4x^2+3x-8', remainder: '-2',
+    quotient: '4x^2+3x-8', remainder: '-2', divisor: 'x-1',
   };
   const result = gradeSynthetic(syntheticExamples[0], answers);
   assert.equal(result.processCorrect, result.processTotal - 1);

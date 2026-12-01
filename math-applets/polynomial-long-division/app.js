@@ -1,4 +1,5 @@
 import { examples, polynomialText, termText, checkAnswer } from './model.mjs?v=20261123f';
+import { createDivisionAnswer } from './answer-fraction.js?v=p9fraction';
 import { clearConfetti, fireConfetti } from '../quadratic-graphing/confetti.js';
 
 const $ = selector => document.querySelector(selector);
@@ -125,14 +126,6 @@ function input(label) {
   return element;
 }
 
-function labeledInput(label) {
-  const wrapper = document.createElement('label');
-  const text = document.createElement('span');
-  text.textContent = `${label}:`;
-  wrapper.append(text, input(label));
-  return wrapper;
-}
-
 function renderQuestion() {
   fields.replaceChildren();
   feedback.textContent = '';
@@ -140,9 +133,9 @@ function renderQuestion() {
   const title = $('#question-title');
   const note = $('#question-note');
   if (roundIndex === example.rounds.length) {
-    title.textContent = 'Write the quotient and remainder.';
+    title.textContent = 'Write the quotient plus the remainder over the divisor.';
     note.textContent = 'Enter 0 for the remainder if the division is exact.';
-    fields.append(labeledInput('Quotient'), labeledInput('Remainder'));
+    fields.append(createDivisionAnswer());
   } else {
     const round = example.rounds[roundIndex];
     if (phase === 0) {
@@ -202,7 +195,7 @@ form.addEventListener('submit', event => {
   const inputs = round ? [board.querySelector('.division-input')] : [...fields.querySelectorAll('input')];
   const expected = round
     ? [[round.term, round.product, round.subtraction, round.broughtDown][phase]]
-    : [example.quotient, example.remainder];
+    : [example.quotient, example.remainder, example.divisor];
   const matches = inputs.map((element, index) => checkAnswer(element.value, expected[index]));
   inputs.forEach((element, index) => {
     element.classList.toggle('invalid', !matches[index]);

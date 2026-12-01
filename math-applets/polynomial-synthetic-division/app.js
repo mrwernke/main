@@ -1,5 +1,6 @@
 import { examples, polynomialText, checkAnswer, checkInteger, checkRoot } from './model.mjs?v=20261123m';
-import { numberText, input, renderSyntheticBoard } from './board.mjs?v=20261123a';
+import { numberText, renderSyntheticBoard } from './board.mjs?v=20261123a';
+import { createDivisionAnswer } from '../polynomial-long-division/answer-fraction.js?v=p9fraction';
 import { clearConfetti, fireConfetti } from '../quadratic-graphing/confetti.js';
 
 const $ = selector => document.querySelector(selector);
@@ -11,14 +12,6 @@ const feedback = $('#feedback');
 let example;
 let phase;
 let column;
-
-function labeledInput(label) {
-  const wrapper = document.createElement('label');
-  const text = document.createElement('span');
-  text.textContent = `${label}:`;
-  wrapper.append(text, input(label));
-  return wrapper;
-}
 
 function renderBoard() {
   renderSyntheticBoard(board, example, phase, column);
@@ -53,11 +46,11 @@ function renderQuestion() {
     title.textContent = 'Add the column.';
     note.textContent = `Add ${numberText(example.dividend[column])} and ${numberText(example.products[column - 1])}. Enter the sum below the line.`;
   } else if (phase === 'final') {
-    title.textContent = 'Write the quotient and remainder.';
+    title.textContent = 'Write the quotient plus the remainder over the divisor.';
     note.textContent = example.divisor[0] === 1
       ? 'The boxed last number is the remainder. The other numbers are the quotient coefficients, starting one degree lower than the dividend. Enter 0 for an exact division.'
       : 'Write the quotient using the adjusted coefficients, starting one degree lower than the dividend. The boxed last number is the remainder. Enter 0 for an exact division.';
-    fields.append(labeledInput('Quotient'), labeledInput('Remainder'));
+    fields.append(createDivisionAnswer());
     if (example.divisor[0] !== 1) fields.querySelector('input').setAttribute('aria-describedby', 'quotient-adjustment question-note');
   } else {
     title.textContent = 'Based on the remainder, is the divisor a factor?';
@@ -129,7 +122,11 @@ form.addEventListener('submit', event => {
   const inputs = phase === 'final' ? [...fields.querySelectorAll('input')] : [...board.querySelectorAll('.division-input')];
   let matches;
   if (phase === 'final') {
-    matches = [checkAnswer(inputs[0].value, example.quotient), checkInteger(inputs[1].value, example.remainder)];
+    matches = [
+      checkAnswer(inputs[0].value, example.quotient),
+      checkInteger(inputs[1].value, example.remainder),
+      checkAnswer(inputs[2].value, example.divisor),
+    ];
   } else if (phase === 'coefficients') {
     matches = inputs.map((element, index) => checkInteger(element.value, example.dividend[index]));
   } else {

@@ -1,0 +1,8 @@
+.division-answer-expression { display: flex; flex: 1 1 100%; align-items: center; gap: 8px; max-inline-size: 100%; }
+.division-answer-expression > input { flex: 1 1 0; min-inline-size: 0; max-inline-size: 12rem; }
+.division-answer-fraction { display: grid; flex: 1 1 0; min-inline-size: 0; max-inline-size: 10rem; gap: 4px; }
+.division-answer-fraction::before { content: ""; grid-area: 2 / 1; border-top: 2px solid currentColor; }
+.division-answer-fraction input { grid-column: 1; inline-size: 100%; min-inline-size: 0; }
+.division-answer-fraction input:first-child { grid-row: 1; }
+.division-answer-fraction input:last-child { grid-row: 3; }
+#answer-fields .division-answer-expression input { inline-size: 100%; }

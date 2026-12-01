@@ -1,5 +1,7 @@
-import { exampleKey, examples, gradeContext, gradeFactoring, gradeGivenFactor, gradeLong, gradeRationalRoots, gradeRootsToPolynomial, gradeSynthetic, graphCheckQuestions, normalizeName, questionApplies, remainingExampleIndices, validName } from './model.mjs?v=20261130p2directions';
+import { exampleKey, examples, gradeContext, gradeFactoring, gradeGivenFactor, gradeLong, gradeRationalRoots, gradeRootsToPolynomial, gradeSynthetic, graphCheckQuestions, normalizeName, questionApplies, remainingExampleIndices, validName } from './model.mjs?v=p10fraction';
 import { polynomialText, termText } from '../polynomial-long-division/model.mjs';
+import { createDivisionAnswer } from '../polynomial-long-division/answer-fraction.js?v=p9fraction';
+import { addNearbyCheckNavigation } from '../skill-navigation.js?v=sharedskilltitles';
 import { givenText } from '../polynomial-given-factor/model.mjs?v=20261129p11';
 import { factoredEquation } from './p2-p4-model.mjs?v=20261130p2directions';
 import { createP2Plot } from './p2-plot.js?v=20261130p2overlay';
@@ -19,18 +21,6 @@ const profileKey = 'wmr_check_profile';
 const attemptsKey = 'wmr_check_attempts';
 const draftKey = `wmr_check_draft_${skill}`;
 const periods = ['B2', 'B3', 'G3', 'G4'];
-const contextTitles = {
-  P2: 'Graph a Polynomial in Factored Form',
-  P3: 'Polynomial Domain, Range, and Intercepts',
-  P4: 'Polynomial Degree and End Behavior',
-  P5: 'Solutions from a Polynomial Graph',
-  P13: 'Intercepts in Context', P14: 'Extrema in Context',
-  P15: 'Domain and Range in Context', P16: 'Minimum Degree and Leading Coefficient',
-};
-const titles = {
-  P6: 'Write a Polynomial from a Graph', P7: 'Write a Polynomial from Roots', P8: 'Factoring and Solving',
-  P9: 'Long Division', P10: 'Synthetic Division', P11: 'Factor and Solve', P12: 'Rational Root Theorem', ...contextTitles,
-};
 const graders = {
   P6: gradeRootsToPolynomial, P7: gradeRootsToPolynomial, P8: gradeFactoring,
   P9: gradeLong, P10: gradeSynthetic, P11: gradeGivenFactor, P12: gradeRationalRoots,
@@ -39,7 +29,7 @@ const graphToPolynomialCheck = skill === 'P6';
 const rootsCheck = graphToPolynomialCheck || skill === 'P7';
 const factoringCheck = skill === 'P8';
 const factorAndSolve = skill === 'P11' || skill === 'P12';
-const contextCheck = Object.hasOwn(contextTitles, skill);
+const contextCheck = ['P2', 'P3', 'P4', 'P5', 'P13', 'P14', 'P15', 'P16'].includes(skill);
 const p2Plot = skill === 'P2' ? createP2Plot(
   $('#plane'), $('#p2-plot-mode'), $('#p2-plots'), $('#p2-plot-clear'), $('#p2-plot-status'),
   $('#p2-directions'),
@@ -66,25 +56,6 @@ function showError(message) {
 
 function showSection(id) {
   ['identity', 'dashboard', 'attempt', 'result'].forEach(name => { $(`#${name}`).hidden = name !== id; });
-}
-
-function renderCheckNavigation() {
-  const skills = Object.keys(examples);
-  const index = skills.indexOf(skill);
-  const list = $('#nearby-checks');
-  for (const code of skills.slice(Math.max(0, index - 2), index + 3)) {
-    const current = code === skill;
-    const item = document.createElement('li');
-    const control = document.createElement(current ? 'span' : 'a');
-    control.className = current ? 'site-applet-nav-current' : 'site-applet-nav-link';
-    control.textContent = code;
-    control.title = `${code}: ${titles[code]}`;
-    control.setAttribute('aria-label', control.title);
-    if (current) control.setAttribute('aria-current', 'page');
-    else control.href = `?skill=${code}`;
-    item.append(control);
-    list.append(item);
-  }
 }
 
 function timeText(seconds) {
@@ -246,6 +217,19 @@ function row() {
   return element;
 }
 
+function setDivisionTabOrder(board, tabOrder) {
+  board.onkeydown = event => {
+    if (event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) return;
+    const index = tabOrder.indexOf(event.target);
+    if (index === -1) return;
+    const next = tabOrder[index + (event.shiftKey ? -1 : 1)];
+    if (next) {
+      event.preventDefault();
+      next.focus();
+    }
+  };
+}
+
 function longBoard(example) {
   const board = $('#division');
   const length = example.dividend.length;
@@ -290,6 +274,10 @@ function longBoard(example) {
     }
     board.append(result);
   });
+  const tabOrder = example.rounds.flatMap((_, index) =>
+    ['term', 'product', 'subtraction', 'broughtDown']
+      .map(step => board.querySelector(`[name="${step}-${index}"]`)).filter(Boolean));
+  setDivisionTabOrder(board, tabOrder);
 }
 
 function syntheticBoard(columns, board = $('#division'), continued = false) {
@@ -316,25 +304,13 @@ function syntheticBoard(columns, board = $('#division'), continued = false) {
   }
   board.append(top, products, results);
 
-  if (factorAndSolve) {
-    const resultInputs = [...results.querySelectorAll('input')];
-    const productInputs = [...products.querySelectorAll('input')];
-    const tabOrder = [
-      ...top.querySelectorAll('input'),
-      resultInputs[0],
-      ...productInputs.flatMap((input, index) => [input, resultInputs[index + 1]]),
-    ];
-    board.onkeydown = event => {
-      if (event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) return;
-      const index = tabOrder.indexOf(event.target);
-      if (index === -1) return;
-      const next = tabOrder[index + (event.shiftKey ? -1 : 1)];
-      if (next) {
-        event.preventDefault();
-        next.focus();
-      }
-    };
-  }
+  const resultInputs = [...results.querySelectorAll('input')];
+  const productInputs = [...products.querySelectorAll('input')];
+  setDivisionTabOrder(board, [
+    ...top.querySelectorAll('input'),
+    resultInputs[0],
+    ...productInputs.flatMap((input, index) => [input, resultInputs[index + 1]]),
+  ]);
 }
 
 function answers() {
@@ -347,7 +323,7 @@ function answers() {
         term: value(`term-${index}`), product: value(`product-${index}`),
         subtraction: value(`subtraction-${index}`), broughtDown: value(`broughtDown-${index}`),
       })),
-      quotient: value('quotient'), remainder: value('remainder'),
+      quotient: value('quotient'), remainder: value('remainder'), divisor: value('divisor'),
     };
   }
   return {
@@ -355,7 +331,7 @@ function answers() {
     root: value('root'),
     products: example.dividend.slice(1).map((_, index) => value(`product-${index}`)),
     results: example.dividend.map((_, index) => value(`result-${index}`)),
-    quotient: value('quotient'), remainder: value('remainder'),
+    quotient: value('quotient'), remainder: value('remainder'), divisor: value('divisor'),
     ...(factorAndSolve && {
       candidates: value('rational-candidates'),
       candidateSign: value('candidate-sign'),
@@ -806,8 +782,16 @@ workForm.addEventListener('input', event => {
   }
 });
 
+workForm.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.isComposing && event.target instanceof HTMLInputElement
+    && (event.target.type === 'text' || event.target.type === 'number')) {
+    event.preventDefault();
+  }
+});
+
 workForm.addEventListener('submit', event => {
   event.preventDefault();
+  if (event.submitter !== $('#submit-check')) return;
   try {
     const example = examples[skill][draft.exampleIndex];
     const grade = contextCheck ? gradeContext(skill, example, answers()) : graders[skill](example, answers());
@@ -849,12 +833,12 @@ window.addEventListener('online', syncPending);
 
 try {
   if (!Object.hasOwn(examples, skill)) throw new Error('Choose a skill check from the homepage.');
-  renderCheckNavigation();
+  const title = addNearbyCheckNavigation($('.topbar'), skill);
   if (contextCheck) $('#check-instructions').textContent = 'Your answers are scored when you submit.';
   if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && location.pathname.startsWith('/math-applets/')) {
     document.querySelectorAll('.skills-home').forEach(link => { link.href = '../../main-site/'; });
   }
-  $('#title').textContent = `${skill}: ${titles[skill]} Skill Check`;
+  $('#title').textContent = title;
   $('#attempt').classList.toggle('context-check', (contextCheck && !p2Plot) || graphToPolynomialCheck);
   $('#attempt').classList.toggle('p6-check', graphToPolynomialCheck);
   $('#context-graph').hidden = !contextCheck && !graphToPolynomialCheck;
@@ -875,6 +859,7 @@ try {
   $('#context-work').hidden = !contextCheck;
   $('#context-work').disabled = !contextCheck;
   $('#p8-work').hidden = !factoringCheck;
+  $('#exponent-instructions').hidden = !(factoringCheck || factorAndSolve || skill === 'P9' || skill === 'P10');
   $('#p7-work').hidden = !rootsCheck;
   $('#p7-work').disabled = !rootsCheck;
   $('#first-division').hidden = contextCheck || factoringCheck || rootsCheck;
@@ -883,10 +868,11 @@ try {
   $('#factor-method').disabled = !factorAndSolve;
   $('#division-answers').hidden = factorAndSolve || contextCheck || factoringCheck || rootsCheck;
   $('#division-answers').disabled = $('#division-answers').hidden;
+  if (skill === 'P9' || skill === 'P10') $('#division-answers').replaceChildren(createDivisionAnswer());
   $('#rational-root-work').hidden = skill !== 'P12';
   $('#rational-root-work').disabled = skill !== 'P12';
   $('#factor-count-help').textContent = skill === 'P11' ? ' Include the given factor in your count.' : '';
-  if (factorAndSolve) {
+  if (factorAndSolve || skill === 'P9' || skill === 'P10') {
     document.addEventListener('keydown', event => {
       if (event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) return;
       const selectAnswer = ({ target }) => {

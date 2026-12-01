@@ -21,10 +21,10 @@ const p9CheckExamples = [
 
 const p10CheckExamples = [
   createSyntheticExample([1, -2, -1, 2], [1, -1]),
-  createSyntheticExample([1, -1, -6, 0], [1, 2]),
+  createSyntheticExample([1, -3, -6, 8], [1, 2]),
   createSyntheticExample([1, -1, -7, 1, 6], [1, 1]),
-  createSyntheticExample([1, -5, 2, 8, 0], [1, -4]),
-  createSyntheticExample([1, 1, -6, 0, 0], [1, 3]),
+  createSyntheticExample([1, -2, -9, 2, 8], [1, -4]),
+  createSyntheticExample([1, 2, -7, -8, 12], [1, 3]),
 ];
 
 const p11CheckExamples = [
@@ -184,7 +184,8 @@ export function gradeLong(example, answers) {
     : null;
   return score(process, [
     matches(poly(answers.quotient, length), example.quotient, followQuotient),
-    matches(poly(answers.remainder, length), example.remainder, lastSubtraction),
+    matches(poly(answers.remainder, length), example.remainder, lastSubtraction)
+      && same(poly(answers.divisor, example.divisor.length), example.divisor),
   ]);
 }
 
@@ -208,7 +209,8 @@ function checkSyntheticWork(example, answers) {
     ? results.slice(0, -1).map(value => value / example.divisor[0]) : null;
   return { process, divisionAnswers: [
     matches(poly(answers.quotient, example.quotient.length), example.quotient, followQuotient),
-    numberMatches(number(answers.remainder), example.remainder, results.at(-1)),
+    numberMatches(number(answers.remainder), example.remainder, results.at(-1))
+      && same(poly(answers.divisor, example.divisor.length), example.divisor),
   ] };
 }
 

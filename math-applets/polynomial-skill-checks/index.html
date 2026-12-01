@@ -7,16 +7,16 @@
     <title>Polynomial Skill Check</title>
     <link rel="stylesheet" href="../quadratic-graphing/styles.css" />
     <link rel="stylesheet" href="../absolute-value-features/styles.css?v=20261120" />
-    <link rel="stylesheet" href="../site-chrome.css" />
+    <link rel="stylesheet" href="../site-chrome.css?v=p1checkplaceholder" />
     <link rel="stylesheet" href="../polynomial-context-graphs/graph.css?v=20261129contextchecks" />
     <link rel="stylesheet" href="../polynomial-from-graph/graph.css?v=20261130p6check" />
+    <link rel="stylesheet" href="../polynomial-long-division/answer-fraction.css?v=p9fraction" />
     <link rel="stylesheet" href="./styles.css?v=20261130p2overlay" />
   </head>
   <body data-family="polynomial">
     <main>
       <div class="topbar">
         <a class="back skills-home" href="../../">← Wernke's Math Resources</a><span class="eyebrow">Skill check</span>
-        <nav class="site-applet-nav" aria-label="Nearby polynomial skill checks"><ol id="nearby-checks" class="site-applet-nav-list"></ol></nav>
       </div>
       <h1 id="title">Polynomial Skill Check</h1>
       <p class="instruction" id="check-instructions">One problem per attempt. Work and final answer each count for half of the score. Your work is scored when you submit.</p>
@@ -66,6 +66,7 @@
           <p id="context-rounding" class="instruction"></p>
         </section>
         <form id="work-form">
+          <p id="exponent-instructions" class="instruction" hidden>Use <code>^</code> to type exponents. For example, type <code>x^3</code> for x³.</p>
           <input type="hidden" id="p2-plots" name="p2-plots" disabled />
           <fieldset id="p7-work" hidden disabled>
             <fieldset>
@@ -129,16 +130,11 @@
             </div>
             <button type="button" id="ready-for-factors">Ready to enter final factors</button>
           </fieldset>
-          <fieldset id="division-answers">
-            <div class="final-fields">
-              <label>Quotient <input type="text" name="quotient" autocomplete="off" /></label>
-              <label>Remainder <input type="text" name="remainder" autocomplete="off" /></label>
-            </div>
-          </fieldset>
+          <fieldset id="division-answers"></fieldset>
           <fieldset id="factoring-work" hidden disabled>
             <fieldset id="final-factoring" hidden disabled>
               <legend>Final factorization</legend>
-              <p>Factor as completely as possible.<span id="factor-count-help"></span> Use ^ for exponents.</p>
+              <p>Factor as completely as possible.<span id="factor-count-help"></span></p>
               <label class="count-label">How many factors do you have? <input type="number" id="factor-count" name="factor-count" min="1" step="1" inputmode="numeric" autocomplete="off" /></label>
               <div id="factors" class="final-fields"></div>
               <fieldset id="root-count-step" hidden disabled>
@@ -171,6 +167,6 @@
         </div>
       </section>
     </main>
-    <script type="module" src="./app.js?v=20261130p2overlay"></script>
+    <script type="module" src="./app.js?v=sharedskilltitles"></script>
   </body>
 </html>
