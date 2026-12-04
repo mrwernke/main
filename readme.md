@@ -1,8 +1,6 @@
 # Wernke's Math Resources
 
-This repository is the home for the whole site: the main homepage, a growing
-collection of math applets, and the SAT Math Prep app (development currently
-paused) as subdirectories.
+This repository contains the main homepage and a growing collection of math applets.
 
 ## Projects
 
@@ -37,7 +35,6 @@ paused) as subdirectories.
 - `math-applets/function-transformations/` - identify transformations of a parent function f(x).
 - `math-applets/absolute-value-transformations/` - the same transformations lab for |x|.
 - `math-applets/quadratic-transformations/` - the same transformations lab for x².
-- `sat-math-prep/` - SAT Math Prep application and its standalone Vite project (development paused).
 
 ## Math applets
 
@@ -138,16 +135,14 @@ scores to traffic-log entries; clearing browser storage or switching browsers
 loses the local identity and history. This is not a student login, and the
 client-side scores and device ID are not tamper-proof.
 
-The existing personal-account traffic logger remains unchanged. Practice and
-check records use a separate school-owned spreadsheet and write-only web app,
+Practice and check records use a school-owned spreadsheet and write-only web app,
 configured through `CHECKS_SCRIPT_URL` in `math-applets/site-tracker.js`.
 
 Practice records contain a browser ID, skill and completed-example ID, not a
 student's name or period. Only the first check asks for those; once
 a check is submitted, the dashboard matches earlier and later practice by ID.
 The dashboard's **All users** view includes IDs seen in the school check or
-practice records, including unnamed browsers. Visits stored only in the
-separate personal tracker are not included. Different browsers or clearing
+practice records, including unnamed browsers. Different browsers or clearing
 storage create different IDs; a teacher can manually merge them in the
 dashboard and separate them again if needed. Merged practice uses distinct
 examples across all linked browsers, while check attempts and time are added.
@@ -171,8 +166,7 @@ access. Restrict the spreadsheet itself to authorized school accounts.
 
 1. Create a school-owned spreadsheet. Make a tab named `Visits` with the
    columns Timestamp, User ID, Canvas Username, Device, Browser, Canvas, Page,
-   Visit Count, and Referrer, in that order. The existing personal visit logger
-   can stay separate; this tab is required by the compatible collector.
+   Visit Count, and Referrer, in that order. This tab is required by the compatible collector.
 2. In the school spreadsheet, choose **Extensions > Apps Script**. Replace the
    project code with `math-applets/polynomial-skill-checks/tracker-apps-script.gs`,
    set `SCHOOL_SHEET_ID` to the ID from the spreadsheet URL and
@@ -190,9 +184,8 @@ access. Restrict the spreadsheet itself to authorized school accounts.
    this project as a web app executing as yourself, with access **Only myself**.
    Keep its popup open while making roster changes; the private project now
    needs permission to write the `Student Roster` tab.
-4. Set only `CHECKS_SCRIPT_URL` in `math-applets/site-tracker.js` to the
-   **public collector** deployment's `/exec` URL, leaving the existing
-   `SCRIPT_URL` unchanged. Republish the site. In the grades area, open **Skill
+4. Set `CHECKS_SCRIPT_URL` in `math-applets/site-tracker.js` to the
+   **public collector** deployment's `/exec` URL. Republish the site. In the grades area, open **Skill
    practice and checks**; its private reader URL is prefilled. Sign in with the
    school account and allow popups.
 5. Test using synthetic data and a signed-out student browser: practice an
@@ -490,18 +483,9 @@ set the expressions equal, move terms to standard form, factor with the Q15
 box logic, solve for x, substitute to find y, and enter the ordered-pair
 solutions. Most systems intersect twice; two are tangent and have one solution.
 
-## SAT Math Prep
+## Publishing
 
-Development of the SAT Math Prep app is currently paused. It lives in
-`sat-math-prep/` as a standalone subproject; run it locally from its directory:
-
-```bash
-cd sat-math-prep
-npm install
-npm run dev
-```
-
-GitHub Pages assembles the main site, math applets, and SAT Math Prep project
+GitHub Pages assembles the homepage, math applets, grade dashboard, and Canvas materials
 using `.github/workflows/deploy-pages.yml`. The site deploys from the
 `mrwernke/main` repository, so everything is served under the `/main/` base
 path with `main-site/index.html` at the root. The quadratic lab's HTML, CSS,

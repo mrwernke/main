@@ -1,4 +1,3 @@
-import './site-tracker.js?v=20261126school1';
 import { startPracticeTracking } from './practice-tracker.mjs';
 import { addNearbyApplets, findCurrentApplet, normalizePath } from './skill-navigation.js?v=p1checkplaceholder';
 

@@ -304,11 +304,5 @@
         });
       }
     </script>
-    <script type="module">
-      const isLocal = /\/main-site\/(index\.html)?$/.test(location.pathname);
-      const trackerPath = isLocal ? '../math-applets/site-tracker.js' : './math-applets/site-tracker.js';
-      const baseUrl = location.pathname.endsWith('/') || location.pathname.endsWith('.html') ? location.href : location.href + '/';
-      import(new URL(trackerPath, baseUrl).href);
-    </script>
   </body>
 </html>

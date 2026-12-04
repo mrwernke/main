@@ -1,4 +1,4 @@
-import { CHECKS_SCRIPT_URL, getDeviceId } from './site-tracker.js?v=20261126school1';
+import { CHECKS_SCRIPT_URL, getDeviceId } from './site-tracker.js?v=school-only';
 
 const queuePrefix = 'wmr_practice_event_';
 

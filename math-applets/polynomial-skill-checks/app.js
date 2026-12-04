@@ -13,7 +13,7 @@ import { factorSlots } from './p7-model.mjs?v=20261130p6check';
 import { drawCubicGraph } from '../polynomial-from-graph/graph.js?v=20261130p6check';
 import { problemStatement } from '../polynomial-from-roots/model.mjs?v=20261120p7b';
 import { parseFactor } from '../polynomial-from-graph/model.mjs?v=20261120p7';
-import { CHECKS_SCRIPT_URL, getDeviceId } from '../site-tracker.js?v=20261126school1';
+import { CHECKS_SCRIPT_URL, getDeviceId } from '../site-tracker.js?v=school-only';
 
 const $ = selector => document.querySelector(selector);
 const skill = new URLSearchParams(location.search).get('skill');
