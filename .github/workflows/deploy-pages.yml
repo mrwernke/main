@@ -21,23 +21,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: sat-math-prep/package-lock.json
-
-      - name: Install dependencies
-        working-directory: sat-math-prep
-        run: npm ci
-
-      - name: Build
-        working-directory: sat-math-prep
-        env:
-          VITE_BASE_PATH: /main/sat-math-prep/
-        run: npm run build
-
       - name: Assemble site
         run: |
           rm -rf dist
@@ -47,7 +30,6 @@ jobs:
           cp -R math-applets dist/math-applets
           find dist/math-applets -name "*.test.mjs" -delete
           find dist/math-applets -name "README.md" -delete
-          cp -R sat-math-prep/dist dist/sat-math-prep
           cp -R grades dist/grades
           cp -R canvas dist/canvas
 
